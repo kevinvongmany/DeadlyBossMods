@@ -7,9 +7,7 @@ mod:SetCreatureID(1114325)
 mod:RegisterCombat("combat")
 mod:RegisterEvents(
     "SPELL_CAST_START",
-    "UNIT_DIED",
-    "UNIT_HEALTH",
-    "PLAYER_ALIVE"
+	"SPELL_AURA_APPLIED"
 )
 
 local warnEruption          = mod:NewTargetAnnounce(2108227, 5)
@@ -23,8 +21,10 @@ local timerInfernoTrail	    = mod:NewCastTimer(2.5, 2108217)
 local timerStrike   	    = mod:NewCastTimer(1, 2108206)
 
 local timerNextEruption     = mod:NewCDTimer(60, 2108227)
-local timerNextInfernoTrail     = mod:NewCDTimer(14, 2108217)
-local timerNextStrike   	    = mod:NewCDTimer(15, 2108206)
+local timerNextInfernoTrail = mod:NewCDTimer(14, 2108217)
+local timerNextStrike   	= mod:NewCDTimer(15, 2108206)
+
+local timerAuraCrackedArmor = mod:NewBuffActiveTimer(20, 2108234)
 
 function announceEruptionTarget()
     local targetName = nil
@@ -54,3 +54,8 @@ function mod:SPELL_CAST_START(args)
     end
 end
 
+function mod:SPELL_AURA_APPLIED(args)
+    if args:IsSpellID(2108234) then
+        timerAuraCrackedArmor:Start(args.destName)
+    end
+end
